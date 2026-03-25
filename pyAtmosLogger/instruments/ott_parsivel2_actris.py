@@ -55,14 +55,27 @@ class ott_parsivel2_actris:
                     consoleLog("reconnected")
                 self.connection.write(self.serialWriteString)
                 data = self.connection.readline()
-                dataString   = now.strftime("%Y-%m-%d %H:%M:%S")+";"+data.decode()
-                f.write(str(dataString).rstrip('\n'))
+                dataString = now.strftime("%Y-%m-%d %H:%M:%S") + ";" + data.decode().strip("\r\n")
+
+                # Console preview:
+                parts = dataString.split(";")
+                # indices: 0 datetime, 1 rain rate, 2 rain accum, ... 16 rain amount absolute
+                print(
+                        f"{parts[0]}  RR={parts[1]} mm/h  Acc={parts[2]} mm  wawa={parts[3]}  "
+                        f"Z={parts[4]} dBZ  Vis={parts[5]} m  Np={parts[8]}  "
+                        f"T={parts[9]} C  Abs={parts[16]} mm"
+                )
+
+                # File gets full row
+                f.write(dataString + "\n")
                 f.close()
                 newDT = now+datetime.timedelta(seconds=self.samplingInterval)
                 newDT = newDT.replace(tzinfo=pytz.utc).astimezone(self.localTimeZone)
                 pause.until(newDT)
-            except:
-                consoleLog("log error")
+            except Exception as e:
+                consoleLog(f"log error: {e!r}")
+
+
     def convert(self, file):
         """Method to convert single-file csv-data to netCDF.
         
