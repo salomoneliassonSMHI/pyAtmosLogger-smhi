@@ -16,8 +16,21 @@ def pyAtmosLogger():
         prog='python3 pyAtmosLogger.py',
         description='Python Package for automatic serial data logging to csv file and converting to netCDF',
     )
-    parser.add_argument("-m", "--mode", help = "selct operation mode", choices=["log", "convert"], default="log")
-    parser.add_argument("-p", "--path", help = "path to config file", required=True)
+    parser.add_argument(
+        "-m", "--mode",
+        help = "selct operation mode",
+        choices=["log", "convert"],
+        default="log")
+    parser.add_argument(
+        "-p", "--path",
+        help = "path to config file",
+        required=True)
+    parser.add_argument(
+        "-v", "--verbose",
+        help="increase verbosity to screen",
+        action="store_true",
+        default=False,
+    )
     args = vars(parser.parse_args())
     printCLIHeader()
     # select instrument class
@@ -30,7 +43,7 @@ def pyAtmosLogger():
     instrument = classObject(config)
     #check working mode
     if args["mode"] == "log":
-        instrument.log()
+        instrument.log(args['verbose'])
     if args["mode"] == "convert":
          instrument.convertMultipleFiles()
 if __name__ == '__main__':
